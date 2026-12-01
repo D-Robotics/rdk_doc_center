@@ -437,6 +437,24 @@ export const DOC_CENTER_CONFIG = {
       },
     },
     {
+      id: "examples",
+      categoryId: "examples",
+      cover: "s600-cases",
+      // TODO: 手动补充 S100 案例手册链接（中文/英文）。
+      // 中文示例：https://developer.d-robotics.cc/s100_cases_doc/case
+      // 英文示例：https://d-robotics.github.io/s100_cases_doc/en/case
+      href: "https://d-robotics.github.io/s100_cases_doc/case",
+      zh: {
+        title: "RDK S100 应用案例手册",
+        description: "本手册汇总 RDK S100(P) 平台典型应用案例，从基础外设接入到端侧 AI 推理，再到多模态交互与具身智能，按难度递进组织，便于快速上手并逐层深入。",
+      },
+      en: {
+        title: "RDK S100 Use Cases",
+        description: "This documentation collects typical application cases for the RDK S100 platform, from peripheral access to on-device AI inference, multimodal interaction, and embodied intelligence, organized by difficulty.",
+        href: "https://d-robotics.github.io/s100_cases_doc/en/case",
+      },
+    },
+    {
       id: "magicbox",
       categoryId: "accessories",
       cover: "magicbox",
@@ -577,7 +595,7 @@ export const DOC_CENTER_CONFIG = {
       cover: "oe-s",
       image: "https://rdk-doc.oss-cn-beijing.aliyuncs.com/doc/img/doc_center/oe-s.png",
       // pendingRelease: true,
-      versionLabel: "V3.7.0",
+      versionLabel: "V3.10.0",
       href: "https://developer.d-robotics.cc/oe_s_doc/guide/doc_introduction.html",
       zh: {
         title: "S 系列算法工具链",

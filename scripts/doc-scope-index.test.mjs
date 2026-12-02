@@ -96,7 +96,7 @@ test("scoped url keeps the manual product and version", () => {
 test("S100 and S600 are separate crawl targets", () => {
   const targets = getAlgoliaCrawlTargets().filter((target) => target.site === "rdk_s_doc");
   const titles = targets.map((target) => `${target.manualTitle.zh} ${target.version}`).sort();
-  assert.deepEqual(titles, ["RDK S100 4.0.5", "RDK S600 5.1.1"]);
+  assert.deepEqual(titles, ["RDK S100 4.1.0", "RDK S600 5.1.1"]);
 });
 
 test("search replaces collapsed S600 hits with the scoped manual hits", () => {

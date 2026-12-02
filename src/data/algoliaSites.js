@@ -81,7 +81,7 @@ function scopeFromHref(href) {
 }
 
 function crawlHrefsForLocale(entry, locale) {
-  if (entry.skipAlgolia || isEntryPending(entry, locale)) return [];
+  if (isEntryPending(entry, locale)) return [];
   const i18n = entry[locale];
   if (!i18n) return [];
 

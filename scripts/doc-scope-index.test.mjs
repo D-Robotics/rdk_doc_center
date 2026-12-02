@@ -99,11 +99,6 @@ test("S100 and S600 are separate crawl targets", () => {
   assert.deepEqual(titles, ["RDK S100 4.1.0", "RDK S600 5.1.1"]);
 });
 
-test("SPA catalog card is not an Algolia crawl target", () => {
-  const targets = getAlgoliaCrawlTargets();
-  assert.equal(targets.some((target) => target.site === "model_zoo"), false);
-});
-
 test("search replaces collapsed S600 hits with the scoped manual hits", () => {
   const federated = [
     { site: "rdk_studio_doc", manualTitle: "RDK Studio", url: "https://developer.d-robotics.cc/rdk_studio_doc/auth" },

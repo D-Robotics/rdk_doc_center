@@ -7,7 +7,6 @@
  * - 首页、分组锚点、卡片数据均由该配置自动派生
  * - pendingRelease: true 时点击卡片仅提示「文档正在准备中，暂未上架。感谢您的关注与耐心等待！」，不跳转
  *   可写在 entry 根级（中英文同时生效），也可写在 zh/en 下单独控制某一语言
- * - skipAlgolia: true 时该入口不进入 Algolia 联邦索引（适合 SPA/外链首页）
  * - versions: 可选。多版本手册卡片内提供版本选择
  *   Latest（id/label 为 latest）为持续更新文档，不作为卡片默认入口
  *   默认展示并跳转到 Latest 之外、版本号最高的已上架版本（如 1.1.2、1.1.3 中默认 1.1.3）
@@ -387,24 +386,6 @@ export const DOC_CENTER_CONFIG = {
       enDescription: (product) =>
         `TogetheROS.Bot user manual for ${product}, covering communication components, algorithm packages, and application examples.`,
     }),
-    {
-      id: "model-zoo-catalog",
-      categoryId: "model-zoo",
-      cover: "model-zoo",
-      // SPA 首页由目录站自己的站内搜索负责；一期不把它纳入 Algolia 抓取。
-      skipAlgolia: true,
-      href: "https://developer.d-robotics.cc/model_zoo/?utm_source=doc_center&utm_medium=portal&utm_campaign=model_zoo",
-      zh: {
-        title: "模型库总览（网页版）",
-        description: "在线浏览 839 个模型变体、405 个 sample，按平台、任务、内容域筛选，查看 benchmark 与下载部署资源。",
-        tags: ["网页版"],
-      },
-      en: {
-        title: "Model Zoo Catalog (Web)",
-        description: "Browse 839 model variants and 405 samples, filter by platform, task, and domain, and access benchmarks and downloadable deployment assets.",
-        tags: ["Web"],
-      },
-    },
     ...scopedManualEntries({
       id: "model-zoo-hub",
       categoryId: "model-zoo",

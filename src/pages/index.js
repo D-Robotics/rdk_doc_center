@@ -247,6 +247,18 @@ export default function Home() {
   const [docSearch, setDocSearch] = useState(EMPTY_SEARCH);
   const [searchLoading, setSearchLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(groups[0]?.id);
+
+  // 支持 ?q= 直达搜索：各站 DocSearch 无结果时给出「在全部手册中搜索」，落到这里是带词的。
+  // 放在 effect 里而不是 useState 初值，避免 SSR 与首帧水合不一致。
+  useEffect(() => {
+    let q = "";
+    try {
+      q = (new URLSearchParams(window.location.search).get("q") || "").trim();
+    } catch (err) {
+      return;
+    }
+    if (q) setSearchQuery((prev) => (prev ? prev : q));
+  }, []);
   const isEnglish = i18n.currentLocale === "en";
   const currentGroups = isEnglish ? groupsEn : groups;
   const algoliaConfig = siteConfig.customFields?.algolia;

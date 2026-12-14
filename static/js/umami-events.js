@@ -13,6 +13,28 @@
     }
   }
 
+  // 空结果要稳定这么久才判 miss：DocSearch 在结果返回前先渲染 NoResults，
+  // 国内实测 Algolia 中位 0.93s、最慢 2.1s，原先 300ms 判一次会把「还没回来」记成「没搜到」。
+  var MISS_SETTLE_MS = 2500;
+
+  var CJK_RE = /[一-鿿]/;
+  var ALNUM_RE = /^[a-zA-Z0-9]+$/;
+
+  // 不是一次完成的查询：空词、输入法拼音中间态（shao'lu / xiang'j）、
+  // 纯字母数字且短于 3 字符（s / vi）。中文两个字就是完整词（相机 / 烧录），不按长度砍。
+  function isNoiseQuery(query) {
+    var q = String(query || "").trim();
+    if (!q) return true;
+    if (/['‘’]/.test(q)) return true;
+    if (!CJK_RE.test(q) && q.length < 3 && ALNUM_RE.test(q)) return true;
+    return false;
+  }
+
+  // 输入法组字期间输入框里是拼音，不是用户要搜的词，不上报。
+  var composing = false;
+  document.addEventListener("compositionstart", function () { composing = true; }, true);
+  document.addEventListener("compositionend", function () { composing = false; }, true);
+
   // 产品 baseUrl 前缀（跨产品跳转判断用）。新增产品线在此补一行。
   // 含暂未装埋点脚本的仓（xburn/magicbox/rdk_studio/robogo），仅作跳转目标（to）识别。
   var PRODUCTS = [
@@ -81,8 +103,10 @@
       if (!el || !el.matches || !el.matches(inputSelector)) return;
       clearTimeout(timer);
       timer = setTimeout(function () {
+        // 停顿时仍在组字（拼音没上屏）不上报；上屏后 compositionend 会触发新的 input
+        if (composing) return;
         var q = (el.value || "").trim();
-        if (!q) return;
+        if (isNoiseQuery(q)) return;
         var data = { query: q };
         if (scope) data.scope = scope;
         track("search", data);
@@ -120,6 +144,8 @@
   function bindDocSearchMiss() {
     if (typeof MutationObserver === "undefined") return;
     var lastMissQuery = null;
+    var pendingQuery = "";
+    var pendingAt = 0;
     var timer = null;
     function currentQuery() {
       var input = document.querySelector(".DocSearch-Input");
@@ -128,16 +154,31 @@
     function flush() {
       if (!document.querySelector(".DocSearch-NoResults")) {
         lastMissQuery = null; // 空结果屏消失（有结果或关闭弹层），允许下次同词再报
+        pendingQuery = "";
         return;
       }
       var q = currentQuery();
-      if (!q || q === lastMissQuery) return;
+      if (!q || isNoiseQuery(q)) { pendingQuery = ""; return; }
+      if (pendingQuery !== q) {
+        // 第一次看到「这个词 + 空结果」，先等结果回来再判定
+        pendingQuery = q;
+        pendingAt = Date.now();
+        clearTimeout(timer);
+        timer = setTimeout(flush, MISS_SETTLE_MS + 50);
+        return;
+      }
+      if (Date.now() - pendingAt < MISS_SETTLE_MS) {
+        clearTimeout(timer);
+        timer = setTimeout(flush, MISS_SETTLE_MS - (Date.now() - pendingAt) + 50);
+        return;
+      }
+      if (q === lastMissQuery) return;
       lastMissQuery = q;
       track("search-miss", { query: q });
     }
     var observer = new MutationObserver(function () {
       clearTimeout(timer);
-      timer = setTimeout(flush, 300);
+      timer = setTimeout(flush, 150);
     });
     // documentElement 在 <head> 阶段即已存在；document.body 在 async 脚本早跑时可能为 null，observe(null) 会抛错导致 observer 永不建立。
     observer.observe(document.documentElement, { childList: true, subtree: true });

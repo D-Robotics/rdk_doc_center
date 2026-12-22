@@ -11,7 +11,22 @@ import heroBanner from "@site/static/img/hero-banner.png";
 
 const EMPTY_SEARCH = { chapterHits: [], manualHits: [], total: 0 };
 
+// 与 static/js/umami-events.js 的 isNoiseQuery 同口径：输入法拼音中间态（带撇号）、
+// 纯字母数字且短于 3 字符（s / vi）不算一次完成的搜索，不上报 search-miss。
+// 门户首页的 search-miss 走本组件而非 umami-events.js（见 §3.8），所以要单独加这一层。
+const CJK_RE = /[一-鿿]/;
+const ALNUM_RE = /^[a-zA-Z0-9]+$/;
+
+function isNoiseQuery(query) {
+  const q = String(query || "").trim();
+  if (!q) return true;
+  if (/['‘’]/.test(q)) return true;
+  if (!CJK_RE.test(q) && q.length < 3 && ALNUM_RE.test(q)) return true;
+  return false;
+}
+
 function trackSearchMiss(query) {
+  if (isNoiseQuery(query)) return;
   if (
     typeof window !== "undefined" &&
     window.umami &&

@@ -6,6 +6,8 @@
 import "dotenv/config";
 import { themes as prismThemes } from "prism-react-renderer";
 
+const guajiAssistantOrigin = process.env.GUAJI_ASSISTANT_ORIGIN?.trim();
+
 const COPYRIGHT_START_YEAR = 2024;
 const currentYear = new Date().getFullYear();
 const copyrightYearLabel =
@@ -18,7 +20,7 @@ const localePrefix = isEnglishLocale ? "/en" : "";
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  plugins: ['@d-robotics/docusaurus-plugin-guaji'],
+  plugins: [['@d-robotics/docusaurus-plugin-guaji', guajiAssistantOrigin ? { assistantOrigin: guajiAssistantOrigin } : {}]],
   // 站点标题会拼进每个页面的 <title> / og:title，必须随语言切换，
   // 否则英文页的 <title> 会带上中文（html lang 却是 en）。
   title: isEnglishLocale ? "D-Robotics Resource Center" : "地瓜资料中心",
